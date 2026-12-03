@@ -47,6 +47,10 @@ Ao finalizar, o pipeline gera:
 - `Nordeste_Perfilamento_Rentabilidade_Sinistros.csv` — Consolidação dos 180 perfis Pessoa Física (Estado × Capital/Interior × Sexo × Faixa Etária).
 - `Nordeste_Base_Unificada_Detalhada_Categoria.csv` — Base detalhada incluindo a Categoria Tarifária do veículo.
 - `Nordeste_Resumo_Estado_Capital_Interior.csv` — Resumo comparativo Capital/RM vs. Interior por estado.
+- `Nordeste_Base_Unificada_Numerica_ReduzLab.csv` — Base puramente numérica (UTF-8, separador `,`) pronta para **ReduzLab / LDA / Machine Learning**, com codificação **One-Hot Encoding** desacoplada para diferenciar Estado e Detalhe da Região sem ordem artificial nem multicolinearidade:
+  - `uf_AL` a `uf_SE` (`0/1`): 9 indicadores binários de Estado (substituem `estado_susep_cod` 21–29).
+  - `detalhe_AL_Capital` a `detalhe_SE_Capital` (`0/1`): 9 indicadores binários de Capital/RM por UF (`1` = Capital/RM daquela UF; `0` = Interior ou outra UF; substituem `regiao_capital_cod` e `detalhe_regiao_cod`).
+  - Demais variáveis numéricas (`sexo_cod`, `faixa_etaria_cod`, `categoria_tarifaria_cod`, 31 métricas atuariais) e a classe alvo `classificacao_perfil_cod` (`1` a `4`) na última coluna.
 
 ## Etapas Executadas pelo Pipeline
 

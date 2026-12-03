@@ -26,6 +26,8 @@ ESTADOS_NE = {
     '29': ('MA', 'Maranhão', 'São Luís'),
 }
 
+UFS_NE_ORDENADAS = sorted(v[0] for v in ESTADOS_NE.values())
+
 SEXO_MAP = {
     'M': 'Masculino',
     'F': 'Feminino',
@@ -619,12 +621,72 @@ def main():
             'sinistralidade_com_assist_pct': round(sinist_tot, 2),
         })
 
-    def write_csv(filename, data_rows):
+    def build_reduzlab_rows(cat_rows):
+        """
+        Gera a base puramente numérica para ReduzLab / LDA / ML a partir de rows_pf_cat,
+        usando One-Hot Encoding desacoplado para diferenciar Estado (uf_<UF>) e Detalhe
+        da Região (detalhe_<UF>_Capital), evitando ordem artificial e multicolinearidade
+        entre estado_susep_cod, regiao_capital_cod e detalhe_regiao_cod.
+        """
+        metric_cols = [
+            'exposicao_veiculos_ano',
+            'is_media_rs',
+            'premio_casco_total_rs',
+            'premio_medio_exposto_rs',
+            'taxa_premio_sobre_is_pct',
+            'sinistros_roubo_furto',
+            'indeniz_roubo_furto_rs',
+            'sinistros_colisao_parcial',
+            'indeniz_colisao_parcial_rs',
+            'sinistros_perda_total',
+            'indeniz_perda_total_rs',
+            'sinistros_incendio',
+            'indeniz_incendio_rs',
+            'sinistros_casco_total',
+            'indeniz_casco_total_rs',
+            'sinistros_outras_assist',
+            'indeniz_outras_assist_rs',
+            'freq_roubo_furto_pct',
+            'freq_colisao_parcial_pct',
+            'freq_perda_total_pct',
+            'freq_colisao_total_pct',
+            'freq_sinistro_casco_pct',
+            'freq_sinistro_com_assist_pct',
+            'severidade_media_casco_rs',
+            'premio_puro_casco_exposto_rs',
+            'sinistralidade_casco_pct',
+            'margem_tecnica_casco_pct',
+            'resultado_tecnico_casco_rs',
+            'resultado_casco_por_exposto_rs',
+            'sinistralidade_com_assist_pct',
+            'resultado_com_assist_rs',
+        ]
+        num_rows = []
+        for r in cat_rows:
+            uf_atual = r['uf_sigla']
+            is_capital = r['regiao_tipo'] == 'Capital'
+            num_row = {}
+            for uf in UFS_NE_ORDENADAS:
+                num_row[f'uf_{uf}'] = 1 if uf_atual == uf else 0
+            for uf in UFS_NE_ORDENADAS:
+                num_row[f'detalhe_{uf}_Capital'] = 1 if (uf_atual == uf and is_capital) else 0
+            num_row['sexo_cod'] = 1 if r['sexo_cod'] == 'M' else 0
+            num_row['faixa_etaria_cod'] = r['idade_cod']
+            num_row['categoria_tarifaria_cod'] = r['cod_categoria']
+            for col in metric_cols:
+                num_row[col] = r[col]
+            num_row['classificacao_perfil_cod'] = int(r['classificacao_perfil'].split('.', 1)[0])
+            num_rows.append(num_row)
+        return num_rows
+
+    rows_reduzlab = build_reduzlab_rows(rows_pf_cat)
+
+    def write_csv(filename, data_rows, delimiter=';', encoding='utf-8-sig'):
         if not data_rows:
             return
         fieldnames = list(data_rows[0].keys())
-        with open(filename, 'w', encoding='utf-8-sig', newline='') as f:
-            w = csv.DictWriter(f, fieldnames=fieldnames, delimiter=';')
+        with open(filename, 'w', encoding=encoding, newline='') as f:
+            w = csv.DictWriter(f, fieldnames=fieldnames, delimiter=delimiter)
             w.writeheader()
             for r in data_rows:
                 w.writerow(r)
@@ -633,6 +695,12 @@ def main():
     write_csv(output_dir / 'Nordeste_Perfilamento_Rentabilidade_Sinistros.csv', rows_pf)
     write_csv(output_dir / 'Nordeste_Base_Unificada_Detalhada_Categoria.csv', rows_pf_cat)
     write_csv(output_dir / 'Nordeste_Resumo_Estado_Capital_Interior.csv', rows_uf_loc)
+    write_csv(
+        output_dir / 'Nordeste_Base_Unificada_Numerica_ReduzLab.csv',
+        rows_reduzlab,
+        delimiter=',',
+        encoding='utf-8',
+    )
 
     xlsx_name = output_dir / 'Planilha_Unificada_Nordeste_Perfis_Rentabilidade_Sinistros.xlsx'
     auditoria_rows = [
