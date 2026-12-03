@@ -1,0 +1,32 @@
+# Cache e ambiente Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Saídas geradas pelo pipeline
+saidas/
+Resultado_Planilhas_Limpas_Unificadas/
+Resultado_Planilhas_Limpas_Unificadas.zip
+Resultados_ReduzLab/
+Nordeste_*.csv
+Planilha_Unificada_*.xlsx
+
+# Bases brutas nacionais (SUSEP) e planilhas auxiliares locais
+drive-download-*/
+Dataset_Risco_Pronto_Modelagem.csv
+planilha final v1.xlsx
+
+# Documentos, apresentações e arquivos compactados locais
+*.pdf
+*.pptx
+*.xlsx
+*.zip
+
+# Arquivos de sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
