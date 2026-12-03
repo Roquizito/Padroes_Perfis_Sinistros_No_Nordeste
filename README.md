@@ -24,8 +24,8 @@ Pipeline reprodutível em Python puro (apenas biblioteca padrão, sem dependênc
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/Roquizito/Padr-es_Perfis_Sinistros_No_Nordeste.git
-   cd Padr-es_Perfis_Sinistros_No_Nordeste
+   git clone https://github.com/Roquizito/Padroes_Perfis_Sinistros_No_Nordeste.git
+   cd Padroes_Perfis_Sinistros_No_Nordeste
    ```
 
 2. Execute o pipeline:
